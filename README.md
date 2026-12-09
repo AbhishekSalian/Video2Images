@@ -1,9 +1,9 @@
+[![PyPI version](https://img.shields.io/pypi/v/video2images?label=PyPI&logo=pypi&logoColor=white&color=3775A9)](https://pypi.org/project/video2images/)
+[![Python](https://img.shields.io/badge/python-3.7%2B-3776AB?logo=python&logoColor=white)](https://pypi.org/project/video2images/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-![PyPI](https://img.shields.io/pypi/v/video2images?style=plastic)
 [![CI](https://github.com/AbhishekSalian/Video2Images/actions/workflows/ci.yml/badge.svg)](https://github.com/AbhishekSalian/Video2Images/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://abhisheksalian.github.io/Video2Images/)
 ![Open Source? Yes!](https://badgen.net/badge/Open%20Source%20%3F/Yes%21/blue?icon=github)
-![Python3](https://img.shields.io/badge/python->=3.5-green.svg)
 [![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
 [![install](https://img.shields.io/badge/pip%20install-video2images-green)](https://pypi.org/project/video2images/)
 

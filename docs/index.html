@@ -328,6 +328,76 @@
     .timeline text { font-family: inherit; font-size: 13px; fill: var(--text); }
     .timeline text.muted { fill: var(--muted); }
 
+    /* Interactive Playground */
+    .playground {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-top: 1rem;
+    }
+    .pg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.1rem;
+    }
+    .pg-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+    .pg-field input, .pg-field select {
+      width: 100%;
+      padding: 0.48rem 0.65rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .pg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .pg-status {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .pg-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .pg-thumb {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.4rem;
+      text-align: center;
+    }
+    .pg-thumb img {
+      width: 100%;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+    .pg-thumb a {
+      font-size: 0.76rem;
+      color: var(--accent);
+      text-decoration: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pg-thumb a:hover { text-decoration: underline; }
+
     footer {
       border-top: 1px solid var(--border);
       background: var(--bg-alt);
@@ -348,6 +418,7 @@
     <nav>
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
+      <a href="#playground">Playground</a>
       <a href="#python-api">Python API</a>
       <a href="#cli">CLI</a>
       <a href="#formats">Formats</a>
@@ -373,7 +444,10 @@
     </div>
     <div class="metrics-strip">
       <a href="https://pypi.org/project/video2images/" target="_blank" rel="noopener">
-        <img src="https://img.shields.io/pypi/v/video2images?color=2563eb&label=PyPI" alt="PyPI version" />
+        <img src="https://img.shields.io/pypi/v/video2images?label=PyPI&logo=pypi&logoColor=white&color=3775A9" alt="PyPI version" />
+      </a>
+      <a href="https://pypi.org/project/video2images/" target="_blank" rel="noopener">
+        <img src="https://img.shields.io/badge/python-3.7%2B-3776AB?logo=python&logoColor=white" alt="Python 3.7+" />
       </a>
       <a href="https://pepy.tech/project/video2images" target="_blank" rel="noopener">
         <img src="https://static.pepy.tech/badge/video2images" alt="Total PyPI downloads" />
@@ -504,6 +578,73 @@
     ├── 2.jpg
     ├── 3.jpg
     └── ...</code></pre>
+  </section>
+
+  <!-- Interactive Playground -->
+  <section id="playground">
+    <h2>Interactive Playground</h2>
+    <p>
+      Try <code>Video2Images</code> right in your browser — select any local video file to extract frames
+      (processed <strong>100% locally</strong> on your device, nothing is uploaded) and generate the matching
+      Python and CLI code automatically.
+    </p>
+    <div class="playground">
+      <div class="pg-grid">
+        <div class="pg-field">
+          <label for="pg-file">Video File (MP4 / WebM / MOV)</label>
+          <input id="pg-file" type="file" accept="video/*" />
+        </div>
+        <div class="pg-field">
+          <label for="pg-start">start_time (sec)</label>
+          <input id="pg-start" type="number" min="0" step="1" placeholder="0" />
+        </div>
+        <div class="pg-field">
+          <label for="pg-end">end_time (sec)</label>
+          <input id="pg-end" type="number" min="0" step="1" placeholder="full duration" />
+        </div>
+        <div class="pg-field">
+          <label for="pg-rate">capture_rate (frames/sec)</label>
+          <input id="pg-rate" type="number" min="1" max="30" value="2" />
+        </div>
+        <div class="pg-field">
+          <label for="pg-mode">sampling_mode</label>
+          <select id="pg-mode">
+            <option value="first">first</option>
+            <option value="uniform" selected>uniform</option>
+          </select>
+        </div>
+        <div class="pg-field">
+          <label for="pg-format">save_format</label>
+          <select id="pg-format">
+            <option value=".jpg">.jpg</option>
+            <option value=".png">.png</option>
+          </select>
+        </div>
+        <div class="pg-field">
+          <label for="pg-pad">zero_pad</label>
+          <input id="pg-pad" type="number" min="0" max="8" value="4" />
+        </div>
+      </div>
+
+      <div class="pg-actions">
+        <button id="pg-run" class="btn primary" type="button">Extract Frames</button>
+        <span id="pg-status" class="pg-status">Select a video file to test frame extraction in-browser (up to 30 frames previewed).</span>
+      </div>
+
+      <div id="pg-gallery" class="pg-gallery"></div>
+
+      <h3>Generated Python Code</h3>
+      <div class="code-wrap">
+        <button class="copy-btn">Copy</button>
+        <pre><code id="pg-python"></code></pre>
+      </div>
+
+      <h3>Generated CLI Command</h3>
+      <div class="code-wrap">
+        <button class="copy-btn">Copy</button>
+        <pre><code id="pg-cli"></code></pre>
+      </div>
+    </div>
   </section>
 
   <!-- Python API -->
@@ -714,6 +855,135 @@ Video2Images(
       });
     });
   });
+
+  // Interactive Playground
+  (function () {
+    const fileInput = document.getElementById("pg-file");
+    const startInput = document.getElementById("pg-start");
+    const endInput = document.getElementById("pg-end");
+    const rateInput = document.getElementById("pg-rate");
+    const modeInput = document.getElementById("pg-mode");
+    const fmtInput = document.getElementById("pg-format");
+    const padInput = document.getElementById("pg-pad");
+    const runBtn = document.getElementById("pg-run");
+    const statusEl = document.getElementById("pg-status");
+    const galleryEl = document.getElementById("pg-gallery");
+    const pyOut = document.getElementById("pg-python");
+    const cliOut = document.getElementById("pg-cli");
+
+    function updateSnippets() {
+      const fname = fileInput.files[0]?.name || "path/to/video.mp4";
+      const start = startInput.value !== "" ? parseInt(startInput.value, 10) : null;
+      const end = endInput.value !== "" ? parseInt(endInput.value, 10) : null;
+      const rate = parseInt(rateInput.value, 10) || 2;
+      const mode = modeInput.value;
+      const fmt = fmtInput.value;
+      const pad = parseInt(padInput.value, 10) || 0;
+
+      const pyArgs = [`    video_filepath="${fname}"`];
+      if (start !== null) pyArgs.push(`    start_time=${start}`);
+      if (end !== null) pyArgs.push(`    end_time=${end}`);
+      pyArgs.push(`    capture_rate=${rate}`);
+      pyArgs.push(`    save_format="${fmt}"`);
+      if (mode !== "first") pyArgs.push(`    sampling_mode="${mode}"`);
+      if (pad > 0) pyArgs.push(`    zero_pad=${pad}`);
+      pyArgs.push(`    out_dir="output"`);
+
+      pyOut.textContent = `from video2images import Video2Images\n\nVideo2Images(\n${pyArgs.join(",\n")},\n)`;
+
+      const cliParts = [`video2images --video_filepath "${fname}"`];
+      if (start !== null) cliParts.push(`--start_time ${start}`);
+      if (end !== null) cliParts.push(`--end_time ${end}`);
+      cliParts.push(`--capture_rate ${rate}`);
+      cliParts.push(`--save_format ${fmt}`);
+      if (mode !== "first") cliParts.push(`--sampling_mode ${mode}`);
+      if (pad > 0) cliParts.push(`--zero_pad ${pad}`);
+      cliParts.push(`--out_dir output`);
+      cliOut.textContent = cliParts.join(" ");
+    }
+
+    [fileInput, startInput, endInput, rateInput, modeInput, fmtInput, padInput].forEach((el) =>
+      el.addEventListener("input", updateSnippets)
+    );
+    updateSnippets();
+
+    runBtn.addEventListener("click", async () => {
+      const file = fileInput.files[0];
+      if (!file) {
+        statusEl.textContent = "Please choose a video file first.";
+        return;
+      }
+
+      galleryEl.innerHTML = "";
+      statusEl.textContent = "Loading video...";
+      runBtn.disabled = true;
+
+      const url = URL.createObjectURL(file);
+      const video = document.createElement("video");
+      video.src = url;
+      video.muted = true;
+      video.playsInline = true;
+
+      try {
+        await new Promise((resolve, reject) => {
+          video.onloadedmetadata = resolve;
+          video.onerror = () => reject(new Error("Browser could not decode this video format."));
+        });
+
+        const dur = video.duration;
+        const start = Math.max(0, startInput.value !== "" ? parseFloat(startInput.value) : 0);
+        const end = Math.min(dur, endInput.value !== "" ? parseFloat(endInput.value) : dur);
+        const rate = Math.max(1, parseInt(rateInput.value, 10) || 2);
+        const mode = modeInput.value;
+        const fmt = fmtInput.value;
+        const pad = Math.max(0, parseInt(padInput.value, 10) || 0);
+        const mime = fmt === ".png" ? "image/png" : "image/jpeg";
+
+        if (end <= start) {
+          throw new Error("end_time must be greater than start_time.");
+        }
+
+        const timestamps = [];
+        const maxFrames = 30;
+        for (let sec = Math.floor(start); sec < end && timestamps.length < maxFrames; sec++) {
+          for (let i = 0; i < rate && timestamps.length < maxFrames; i++) {
+            const offset = mode === "uniform" ? i / rate : i / 30;
+            const t = sec + offset;
+            if (t >= start && t <= end) timestamps.push(t);
+          }
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d");
+
+        statusEl.textContent = `Extracting ${timestamps.length} frames...`;
+        for (let idx = 0; idx < timestamps.length; idx++) {
+          await new Promise((resolve) => {
+            video.onseeked = resolve;
+            video.currentTime = timestamps[idx];
+          });
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL(mime, 0.9);
+          const num = pad > 0 ? String(idx + 1).padStart(pad, "0") : String(idx + 1);
+          const fname = `${num}${fmt}`;
+
+          const card = document.createElement("div");
+          card.className = "pg-thumb";
+          card.innerHTML = `<img src="${dataUrl}" alt="${fname}" /><a href="${dataUrl}" download="${fname}">${fname}</a>`;
+          galleryEl.appendChild(card);
+        }
+
+        statusEl.textContent = `Done! Extracted ${timestamps.length} frames (${video.videoWidth}×${video.videoHeight}). Click any filename to download.`;
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      } finally {
+        URL.revokeObjectURL(url);
+        runBtn.disabled = false;
+      }
+    });
+  })();
 </script>
 
 </body>
