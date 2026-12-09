@@ -1,5 +1,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 ![PyPI](https://img.shields.io/pypi/v/video2images?style=plastic)
+[![CI](https://github.com/AbhishekSalian/Video2Images/actions/workflows/ci.yml/badge.svg)](https://github.com/AbhishekSalian/Video2Images/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://abhisheksalian.github.io/Video2Images/)
 ![Open Source? Yes!](https://badgen.net/badge/Open%20Source%20%3F/Yes%21/blue?icon=github)
 ![Python3](https://img.shields.io/badge/python->=3.5-green.svg)
 [![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
@@ -17,6 +19,8 @@
 
 ## About
 A library that helps to convert volumetric video data into image frames with adjustable frame capturing rate functionality.
+
+📖 **Full Documentation Website:** [https://abhisheksalian.github.io/Video2Images/](https://abhisheksalian.github.io/Video2Images/)
 
 The main reason why I created this library is to ease the video to image frames conversion process. During video annotation we need frames of an video or a subpart of a video and that too custom frame capture rate, so this problems led to this library development.
 

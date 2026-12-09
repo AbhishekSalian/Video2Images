@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video2Images — Video to Image Frame Extractor for Python</title>
+  <meta name="description" content="A cross-platform Python library and CLI to convert videos into image frames with custom capture rates, time-interval clipping, and multiple output formats." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand span {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      align-items: center;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+    nav a:hover { color: var(--accent); }
+
+    /* Layout */
+    main { max-width: 1040px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+    section { padding: 3rem 0; border-bottom: 1px solid var(--border); }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 3.5rem 0 3rem;
+    }
+    .hero img.logo {
+      max-width: 380px;
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+    }
+    .hero p.lead {
+      max-width: 680px;
+      margin: 0 auto 1.5rem;
+      font-size: 1.12rem;
+      color: var(--muted);
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .badge {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+    .install-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 0.7rem 1rem 0.7rem 1.25rem;
+      border-radius: var(--radius);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      margin-bottom: 1.25rem;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--bg);
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn.primary:hover { background: var(--accent-dark); color: #fff; }
+
+    /* Headings */
+    h2 {
+      font-size: 1.55rem;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+    h3 {
+      font-size: 1.12rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+    p { margin-bottom: 0.9rem; color: var(--muted); }
+    p strong, li strong { color: var(--text); }
+
+    /* Cards grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .card {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+    }
+    .card h3 { margin-top: 0; font-size: 1rem; }
+    .card p { font-size: 0.92rem; margin-bottom: 0; }
+
+    /* Code blocks */
+    .code-wrap {
+      position: relative;
+      margin: 0.75rem 0 1.25rem;
+    }
+    pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 1rem 1.2rem;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+    }
+    p code, td code, li code {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      padding: 0.1rem 0.35rem;
+      border-radius: 5px;
+      color: var(--text);
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 6px;
+      padding: 0.25rem 0.6rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .install-box .copy-btn { position: static; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 1.25rem;
+      font-size: 0.93rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg-alt);
+      font-weight: 600;
+      color: var(--text);
+    }
+    td { color: var(--muted); }
+
+    /* Media */
+    .figure {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: center;
+      margin: 1.25rem 0;
+    }
+    .figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+    .figure figcaption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.65rem;
+    }
+
+    /* Pill list */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.6rem 0 1rem;
+    }
+    .pill {
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      padding: 0.28rem 0.65rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-alt);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <a class="brand" href="#">Video2Images <span>v1.4</span></a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#python-api">Python API</a>
+      <a href="#cli">CLI</a>
+      <a href="#formats">Formats</a>
+      <a href="#citation">Citation</a>
+      <a href="https://github.com/AbhishekSalian/Video2Images" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <img class="logo" src="assets/logo.png" alt="Video2Images logo" />
+    <p class="lead">
+      A lightweight, cross-platform Python library and CLI to extract image frames from videos with
+      custom frame capture rates, time-interval clipping, and multiple output formats.
+    </p>
+    <div class="badges">
+      <span class="badge">Windows · macOS · Linux</span>
+      <span class="badge">Python 3.7+</span>
+      <span class="badge">MIT License</span>
+      <span class="badge">PyPI Package</span>
+    </div>
+    <div>
+      <div class="install-box">
+        <span>pip install video2images</span>
+        <button class="copy-btn" data-copy="pip install video2images">Copy</button>
+      </div>
+    </div>
+    <div class="cta-row">
+      <a class="btn primary" href="#python-api">Get Started</a>
+      <a class="btn" href="https://pypi.org/project/video2images/" target="_blank" rel="noopener">View on PyPI</a>
+      <a class="btn" href="https://github.com/AbhishekSalian/Video2Images" target="_blank" rel="noopener">Source Code</a>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <h2>Why Video2Images?</h2>
+    <p>
+      Built to streamline video-to-frame extraction for computer vision, dataset creation, and video annotation workflows.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Adjustable Capture Rate</h3>
+        <p>Capture all native frames or only the first <em>N</em> frames per second to control dataset size.</p>
+      </div>
+      <div class="card">
+        <h3>Time-Interval Clipping</h3>
+        <p>Specify <code>start_time</code> and/or <code>end_time</code> in seconds to extract frames from a specific segment.</p>
+      </div>
+      <div class="card">
+        <h3>Cross-Platform CLI &amp; API</h3>
+        <p>Use from Python or run <code>video2images</code> / <code>python -m video2images</code> on Windows, macOS, and Linux.</p>
+      </div>
+      <div class="card">
+        <h3>Multiple Formats</h3>
+        <p>Reads 7 common video formats and exports to JPG, PNG, BMP, TIFF, or DICOM.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works">
+    <h2>How It Works</h2>
+    <p>
+      When you pass a video file to <code>Video2Images</code>, it validates the input and output paths,
+      creates a timestamped output folder (<code>frames_folder_YYYY-MM-DD_HH-MM-SS</code>), optionally
+      clips the video between <code>start_time</code> and <code>end_time</code> using FFmpeg, and iterates
+      through the frames while saving up to <code>capture_rate</code> frames per second.
+    </p>
+    <figure class="figure">
+      <img src="assets/capture-rate.png" alt="Frame capture rate explanation diagram" style="max-width: 380px;" />
+      <figcaption>
+        Example: for a 30 FPS video with <code>capture_rate=20</code>, the first 20 frames of each second are saved.
+        If <code>capture_rate</code> is omitted, all native frames are captured.
+      </figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="assets/output_ss.png" alt="Terminal output progress screenshot" />
+      <figcaption>Live terminal progress bar showing video duration, FPS, capture rate, and total frames saved.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Python API -->
+  <section id="python-api">
+    <h2>Python API Reference</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Argument</th>
+          <th>Type</th>
+          <th>Default</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>video_filepath</code></td>
+          <td><code>str</code></td>
+          <td><em>Required</em></td>
+          <td>Path to the source video file.</td>
+        </tr>
+        <tr>
+          <td><code>start_time</code></td>
+          <td><code>int | None</code></td>
+          <td><code>None</code></td>
+          <td>Start time in seconds (defaults to <code>0</code>).</td>
+        </tr>
+        <tr>
+          <td><code>end_time</code></td>
+          <td><code>int | None</code></td>
+          <td><code>None</code></td>
+          <td>End time in seconds (defaults to full video duration).</td>
+        </tr>
+        <tr>
+          <td><code>capture_rate</code></td>
+          <td><code>int | None</code></td>
+          <td><code>None</code></td>
+          <td>Frames to capture per second (defaults to native video FPS).</td>
+        </tr>
+        <tr>
+          <td><code>save_format</code></td>
+          <td><code>str</code></td>
+          <td><code>".jpg"</code></td>
+          <td>Output image extension (e.g. <code>.jpg</code>, <code>.png</code>).</td>
+        </tr>
+        <tr>
+          <td><code>out_dir</code></td>
+          <td><code>str | None</code></td>
+          <td><code>None</code></td>
+          <td>Parent directory for the timestamped output folder (defaults to current working directory).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Basic Usage</h3>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>from video2images import Video2Images
+
+Video2Images(
+    video_filepath="path/to/video.mp4",
+    out_dir="path/to/output",
+)</code></pre>
+    </div>
+
+    <h3>Extract Frames Within a Time Interval</h3>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>from video2images import Video2Images
+
+# Capture frames between 2 min (120s) and 10 min (600s)
+Video2Images(
+    video_filepath="path/to/video.mp4",
+    start_time=120,
+    end_time=600,
+    out_dir="path/to/output",
+)</code></pre>
+    </div>
+
+    <h3>Custom Capture Rate &amp; PNG Output</h3>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>from video2images import Video2Images
+
+Video2Images(
+    video_filepath="path/to/video.mp4",
+    capture_rate=20,
+    save_format=".png",
+    out_dir="path/to/output",
+)</code></pre>
+    </div>
+  </section>
+
+  <!-- CLI -->
+  <section id="cli">
+    <h2>Command-Line Interface</h2>
+    <p>
+      Installing <code>video2images</code> registers a cross-platform <code>video2images</code> console command.
+      You can also invoke it via <code>python -m video2images</code>.
+    </p>
+
+    <h3>Linux / macOS</h3>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>video2images --video_filepath /path/to/video.mp4 \
+  --start_time 120 \
+  --end_time 600 \
+  --capture_rate 20 \
+  --save_format .jpg \
+  --out_dir /path/to/output</code></pre>
+    </div>
+
+    <h3>Windows (Command Prompt / PowerShell)</h3>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>video2images --video_filepath C:\Videos\input.mp4 --capture_rate 10 --out_dir C:\Videos\output</code></pre>
+    </div>
+
+    <h3>Module Invocation</h3>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>python -m video2images --video_filepath /path/to/video.mp4 --out_dir /path/to/output</code></pre>
+    </div>
+  </section>
+
+  <!-- Supported Formats -->
+  <section id="formats">
+    <h2>Supported Formats</h2>
+    <h3>Input Video Extensions</h3>
+    <div class="pills">
+      <span class="pill">.mp4</span>
+      <span class="pill">.mov</span>
+      <span class="pill">.avi</span>
+      <span class="pill">.mkv</span>
+      <span class="pill">.wmv</span>
+      <span class="pill">.mpg</span>
+      <span class="pill">.mpeg</span>
+    </div>
+    <h3>Output Image Extensions</h3>
+    <div class="pills">
+      <span class="pill">.jpg</span>
+      <span class="pill">.jpeg</span>
+      <span class="pill">.png</span>
+      <span class="pill">.bmp</span>
+      <span class="pill">.tiff</span>
+      <span class="pill">.tif</span>
+      <span class="pill">.dicom</span>
+      <span class="pill">.dcm</span>
+    </div>
+  </section>
+
+  <!-- Citation -->
+  <section id="citation">
+    <h2>Citation</h2>
+    <p>If you use Video2Images in your research or annotation pipeline, please cite:</p>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>@software{abhishek_c_salian_2020_4384148,
+  author       = {Abhishek C. Salian},
+  title        = {Video2Images: A python library for video frames extraction for video annotation based task},
+  month        = dec,
+  year         = 2020,
+  publisher    = {Zenodo},
+  version      = {v1.1},
+  doi          = {10.5281/zenodo.4384147},
+  url          = {http://doi.org/10.5281/zenodo.4384147}
+}</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Created by <strong>Abhishek C. Salian</strong> ·
+    <a href="https://github.com/AbhishekSalian/Video2Images" target="_blank" rel="noopener">GitHub</a> ·
+    <a href="https://pypi.org/project/video2images/" target="_blank" rel="noopener">PyPI</a> ·
+    <a href="https://www.linkedin.com/in/abhishek-c-salian/" target="_blank" rel="noopener">LinkedIn</a> ·
+    <a href="https://www.twitter.com/@ACSalian" target="_blank" rel="noopener">Twitter</a>
+  </p>
+</footer>
+
+<script>
+  document.querySelectorAll(".copy-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const text = btn.dataset.copy || btn.parentElement.querySelector("pre")?.innerText || "";
+      navigator.clipboard.writeText(text.trim()).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = prev), 1500);
+      });
+    });
+  });
+</script>
+
+</body>
+</html>
