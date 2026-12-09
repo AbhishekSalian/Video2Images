@@ -25,6 +25,9 @@ class TestCLI(unittest.TestCase):
         self.assertIsNone(args.capture_rate)
         self.assertEqual(args.save_format, ".jpg")
         self.assertIsNone(args.out_dir)
+        self.assertEqual(args.sampling_mode, "first")
+        self.assertEqual(args.zero_pad, 0)
+        self.assertFalse(args.quiet)
 
     def test_parser_all_arguments(self):
         parser = cli.build_parser()
@@ -42,6 +45,11 @@ class TestCLI(unittest.TestCase):
                 ".png",
                 "--out_dir",
                 "/tmp/out",
+                "--sampling_mode",
+                "uniform",
+                "--zero_pad",
+                "6",
+                "--quiet",
             ]
         )
         self.assertEqual(args.video_filepath, "clip.mkv")
@@ -50,6 +58,9 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(args.capture_rate, 5)
         self.assertEqual(args.save_format, ".png")
         self.assertEqual(args.out_dir, "/tmp/out")
+        self.assertEqual(args.sampling_mode, "uniform")
+        self.assertEqual(args.zero_pad, 6)
+        self.assertTrue(args.quiet)
 
     def test_main_invokes_video2images(self):
         with patch("video2images.cli.Video2Images") as mock_v2i:
@@ -67,6 +78,11 @@ class TestCLI(unittest.TestCase):
                     ".png",
                     "--out_dir",
                     "out",
+                    "--sampling_mode",
+                    "uniform",
+                    "--zero_pad",
+                    "4",
+                    "--quiet",
                 ]
             )
         mock_v2i.assert_called_once_with(
@@ -76,7 +92,16 @@ class TestCLI(unittest.TestCase):
             capture_rate=4,
             save_format=".png",
             out_dir="out",
+            sampling_mode="uniform",
+            zero_pad=4,
+            quiet=True,
         )
+
+    def test_main_converts_validation_errors_to_system_exit(self):
+        with patch("video2images.cli.Video2Images", side_effect=ValueError("bad input")):
+            with self.assertRaises(SystemExit) as ctx:
+                cli.main(["--video_filepath", "demo.mp4"])
+        self.assertIn("bad input", str(ctx.exception))
 
 
 if __name__ == "__main__":

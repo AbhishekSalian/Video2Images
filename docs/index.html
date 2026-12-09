@@ -344,7 +344,7 @@
 
 <header>
   <div class="nav-inner">
-    <a class="brand" href="#">Video2Images <span>v1.4</span></a>
+    <a class="brand" href="#">Video2Images <span>v1.5</span></a>
     <nav>
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
@@ -554,6 +554,24 @@
           <td><code>str | None</code></td>
           <td><code>None</code></td>
           <td>Parent directory for the timestamped output folder (defaults to current working directory).</td>
+        </tr>
+        <tr>
+          <td><code>sampling_mode</code></td>
+          <td><code>str</code></td>
+          <td><code>"first"</code></td>
+          <td><code>"first"</code> (first N frames/sec) or <code>"uniform"</code> (evenly spaced across each second).</td>
+        </tr>
+        <tr>
+          <td><code>zero_pad</code></td>
+          <td><code>int</code></td>
+          <td><code>0</code></td>
+          <td>Zero-padding width for frame filenames (e.g. <code>6</code> → <code>000001.jpg</code>).</td>
+        </tr>
+        <tr>
+          <td><code>quiet</code></td>
+          <td><code>bool</code></td>
+          <td><code>False</code></td>
+          <td>Suppress progress bar and console output (ideal for notebooks and pipelines).</td>
         </tr>
       </tbody>
     </table>

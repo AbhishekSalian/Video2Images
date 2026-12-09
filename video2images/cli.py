@@ -1,6 +1,7 @@
 """Command-line interface for video2images."""
 
 import argparse
+import sys
 
 from video2images.core import Video2Images
 
@@ -48,19 +49,43 @@ def build_parser() -> argparse.ArgumentParser:
         help="Output directory for extracted clip and frames",
         default=None,
     )
+    optional.add_argument(
+        "--sampling_mode",
+        type=str,
+        choices=["first", "uniform"],
+        help="Frame sampling strategy per second: 'first' or 'uniform'",
+        default="first",
+    )
+    optional.add_argument(
+        "--zero_pad",
+        type=int,
+        help="Zero-padding width for frame filenames (e.g. 6 -> 000001.jpg)",
+        default=0,
+    )
+    optional.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suppress progress bar and console output",
+    )
     return parser
 
 
 def main(argv=None) -> None:
     args = build_parser().parse_args(argv)
-    Video2Images(
-        video_filepath=args.video_filepath,
-        start_time=args.start_time,
-        end_time=args.end_time,
-        capture_rate=args.capture_rate,
-        save_format=args.save_format,
-        out_dir=args.out_dir,
-    )
+    try:
+        Video2Images(
+            video_filepath=args.video_filepath,
+            start_time=args.start_time,
+            end_time=args.end_time,
+            capture_rate=args.capture_rate,
+            save_format=args.save_format,
+            out_dir=args.out_dir,
+            sampling_mode=args.sampling_mode,
+            zero_pad=args.zero_pad,
+            quiet=args.quiet,
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        sys.exit(f"\033[1;31m {exc} \033[00m")
 
 
 if __name__ == "__main__":

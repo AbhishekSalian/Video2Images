@@ -45,21 +45,27 @@ class TestVideo2ImagesIntegration(unittest.TestCase):
             capture_rate=2,
             save_format=".jpg",
             out_dir=str(self.out_base),
+            quiet=True,
         )
         images = sorted(converter.out_dir.glob("*.jpg"))
         self.assertGreaterEqual(len(images), 2)
+        self.assertEqual(converter.total_frames, len(images))
         first_img = imageio.imread(str(images[0]))
         self.assertEqual(first_img.shape[:2], (64, 64))
 
-    def test_end_to_end_extract_frames_png(self):
+    def test_end_to_end_uniform_sampling_and_zero_pad_png(self):
         converter = Video2Images(
             video_filepath=str(self.video_path),
             capture_rate=2,
             save_format=".png",
             out_dir=str(self.out_base),
+            sampling_mode="uniform",
+            zero_pad=4,
+            quiet=True,
         )
         images = sorted(converter.out_dir.glob("*.png"))
         self.assertGreaterEqual(len(images), 2)
+        self.assertEqual(images[0].name, "0001.png")
         first_img = imageio.imread(str(images[0]))
         self.assertEqual(first_img.shape[:2], (64, 64))
 

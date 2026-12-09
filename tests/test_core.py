@@ -10,7 +10,7 @@ from tests._stubs import install_fake_media_modules
 
 install_fake_media_modules()
 
-from video2images.core import Video2Images, _timestamp_folder_name
+from video2images.core import Video2Images, _timestamp_folder_name, _uniform_indices
 
 
 class FakeVideoReader:
@@ -53,74 +53,94 @@ class TestVideo2ImagesCore(unittest.TestCase):
         self.assertTrue(name.startswith("frames_folder_"))
         self.assertNotIn(" ", name)
 
-    def test_zero_capture_rate_exits(self):
-        with self.assertRaises(SystemExit):
+    def test_uniform_indices_distribution(self):
+        self.assertEqual(_uniform_indices(fps=10, capture_rate=2), {1, 6})
+        self.assertEqual(_uniform_indices(fps=4, capture_rate=2), {1, 3})
+        self.assertEqual(_uniform_indices(fps=4, capture_rate=4), {1, 2, 3, 4})
+
+    def test_zero_and_negative_capture_rate_raise_without_creating_folder(self):
+        for rate in (0, -5):
+            with self.assertRaises(ValueError):
+                Video2Images(
+                    video_filepath=str(self.video_file),
+                    capture_rate=rate,
+                    out_dir=str(self.out_base),
+                )
+        self.assertEqual(list(self.out_base.iterdir()), [])
+
+    def test_invalid_sampling_mode_and_zero_pad_raise(self):
+        with self.assertRaises(ValueError):
             Video2Images(
                 video_filepath=str(self.video_file),
-                capture_rate=0,
+                sampling_mode="random",
                 out_dir=str(self.out_base),
             )
-
-    def test_negative_capture_rate_exits(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(ValueError):
             Video2Images(
                 video_filepath=str(self.video_file),
-                capture_rate=-5,
+                zero_pad=-1,
                 out_dir=str(self.out_base),
             )
+        self.assertEqual(list(self.out_base.iterdir()), [])
 
-    def test_missing_video_file_exits(self):
-        with self.assertRaises(SystemExit):
+    def test_missing_video_file_raises_file_not_found(self):
+        with self.assertRaises(FileNotFoundError):
             Video2Images(
                 video_filepath=str(self.root / "does_not_exist.mp4"),
                 out_dir=str(self.out_base),
             )
+        self.assertEqual(list(self.out_base.iterdir()), [])
 
-    def test_invalid_video_extension_exits(self):
+    def test_invalid_video_extension_raises_value_error(self):
         bad_video = self.root / "notes.txt"
         bad_video.write_text("not a video")
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(ValueError):
             Video2Images(
                 video_filepath=str(bad_video),
                 out_dir=str(self.out_base),
             )
+        self.assertEqual(list(self.out_base.iterdir()), [])
 
-    def test_invalid_image_format_exits(self):
-        with self.assertRaises(SystemExit):
+    def test_invalid_image_format_raises_value_error(self):
+        with self.assertRaises(ValueError):
             Video2Images(
                 video_filepath=str(self.video_file),
                 save_format=".gif",
                 out_dir=str(self.out_base),
             )
+        self.assertEqual(list(self.out_base.iterdir()), [])
 
-    def test_nonexistent_out_dir_exits(self):
-        with self.assertRaises(SystemExit):
+    def test_nonexistent_out_dir_raises_file_not_found(self):
+        with self.assertRaises(FileNotFoundError):
             Video2Images(
                 video_filepath=str(self.video_file),
                 out_dir=str(self.root / "missing_dir"),
             )
 
-    def test_end_time_greater_than_duration_exits(self):
+    def test_end_time_greater_than_duration_raises_without_creating_folder(self):
         clip = self._mock_clip(duration=5)
         with patch("video2images.core.moviepy.editor.VideoFileClip", return_value=clip):
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(ValueError):
                 Video2Images(
                     video_filepath=str(self.video_file),
                     end_time=10,
                     out_dir=str(self.out_base),
+                    quiet=True,
                 )
         clip.close.assert_called_once()
+        self.assertEqual(list(self.out_base.iterdir()), [])
 
-    def test_capture_rate_greater_than_fps_exits_and_closes_reader(self):
+    def test_capture_rate_greater_than_fps_raises_and_closes_reader(self):
         clip = self._mock_clip(duration=2)
         reader = FakeVideoReader(frames=[b"f1", b"f2"], fps=2, duration=1.0)
         with patch("video2images.core.moviepy.editor.VideoFileClip", return_value=clip), \
              patch("video2images.core.imageio.get_reader", return_value=reader):
-            with self.assertRaises(SystemExit):
+            with self.assertRaises(ValueError):
                 Video2Images(
                     video_filepath=str(self.video_file),
                     capture_rate=5,
                     out_dir=str(self.out_base),
+                    quiet=True,
                 )
         self.assertTrue(reader.closed)
 
@@ -135,15 +155,19 @@ class TestVideo2ImagesCore(unittest.TestCase):
             converter = Video2Images(
                 video_filepath=str(self.video_file),
                 out_dir=str(self.out_base),
+                quiet=True,
             )
 
         self.assertEqual(mock_imsave.call_count, 8)
+        self.assertEqual(converter.total_frames, 8)
+        self.assertEqual(converter.fps, 4)
+        self.assertEqual(converter.duration, 2)
         self.assertTrue(reader.closed)
         clip.close.assert_called_once()
         self.assertTrue(converter.out_dir.is_dir())
         self.assertEqual(converter.out_dir.parent, self.out_base)
 
-    def test_extract_limited_capture_rate(self):
+    def test_extract_uniform_sampling_and_zero_pad(self):
         clip = self._mock_clip(duration=2)
         frames = [f"frame_{i}" for i in range(8)]
         reader = FakeVideoReader(frames=frames, fps=4, duration=2.0)
@@ -151,21 +175,22 @@ class TestVideo2ImagesCore(unittest.TestCase):
         with patch("video2images.core.moviepy.editor.VideoFileClip", return_value=clip), \
              patch("video2images.core.imageio.get_reader", return_value=reader), \
              patch("video2images.core.imageio.imsave") as mock_imsave:
-            Video2Images(
+            converter = Video2Images(
                 video_filepath=str(self.video_file),
                 capture_rate=2,
                 save_format="png",
                 out_dir=str(self.out_base),
+                sampling_mode="uniform",
+                zero_pad=4,
+                quiet=True,
             )
 
-        # 2 seconds * 2 frames/sec = 4 saved frames
-        self.assertEqual(mock_imsave.call_count, 4)
-        saved_paths = [call.args[0] for call in mock_imsave.call_args_list]
-        self.assertTrue(all(p.endswith(".png") for p in saved_paths))
-        self.assertEqual(
-            [Path(p).name for p in saved_paths],
-            ["1.png", "2.png", "3.png", "4.png"],
-        )
+        self.assertEqual(converter.total_frames, 4)
+        saved_paths = [Path(call.args[0]).name for call in mock_imsave.call_args_list]
+        saved_imgs = [call.kwargs["im"] for call in mock_imsave.call_args_list]
+        self.assertEqual(saved_paths, ["0001.png", "0002.png", "0003.png", "0004.png"])
+        # For fps=4, capture_rate=2 -> 1st and 3rd frames of each second (0, 2, 4, 6)
+        self.assertEqual(saved_imgs, ["frame_0", "frame_2", "frame_4", "frame_6"])
 
     def test_uppercase_video_extension_supported(self):
         upper_video = self.root / "CLIP.MP4"
@@ -179,6 +204,7 @@ class TestVideo2ImagesCore(unittest.TestCase):
             Video2Images(
                 video_filepath=str(upper_video),
                 out_dir=str(self.out_base),
+                quiet=True,
             )
 
         self.assertEqual(mock_imsave.call_count, 2)
@@ -196,6 +222,7 @@ class TestVideo2ImagesCore(unittest.TestCase):
                 start_time=5,
                 end_time=10,
                 out_dir=str(self.out_base),
+                quiet=True,
             )
 
         expected_cut = converter.out_dir / "sample_cut.mp4"
@@ -219,6 +246,7 @@ class TestVideo2ImagesCore(unittest.TestCase):
                 video_filepath=str(self.video_file),
                 end_time=8,
                 out_dir=str(self.out_base),
+                quiet=True,
             )
 
         self.assertEqual(mock_subclip.call_args.args[1], 0)
@@ -233,7 +261,10 @@ class TestVideo2ImagesCore(unittest.TestCase):
             with patch("video2images.core.moviepy.editor.VideoFileClip", return_value=clip), \
                  patch("video2images.core.imageio.get_reader", return_value=reader), \
                  patch("video2images.core.imageio.imsave"):
-                converter = Video2Images(video_filepath=str(self.video_file))
+                converter = Video2Images(
+                    video_filepath=str(self.video_file),
+                    quiet=True,
+                )
         finally:
             os.chdir(old_cwd)
 

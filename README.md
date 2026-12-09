@@ -75,6 +75,18 @@ It will be automatically installed
     <td>out_dir</td>
     <td>Output directory for saving images. If not specified <br>a folder will be made in current directory and saved</td>
   </tr>
+  <tr>
+    <td>sampling_mode</td>
+    <td>Frame sampling per second: <code>"first"</code> (default) or <code>"uniform"</code> (evenly spaced)</td>
+  </tr>
+  <tr>
+    <td>zero_pad</td>
+    <td>Zero-padding width for frame filenames (e.g. <code>6</code> → <code>000001.jpg</code>). Default <code>0</code></td>
+  </tr>
+  <tr>
+    <td>quiet</td>
+    <td>Suppress progress bar and console output when <code>True</code>. Default <code>False</code></td>
+  </tr>
 </tbody>
 </table>
 </br>

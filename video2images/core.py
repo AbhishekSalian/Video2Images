@@ -1,7 +1,6 @@
 """Convert video files to image frames with optional clipping and capture rate."""
 
 from datetime import datetime as dt
-import sys
 from pathlib import Path
 
 import imageio
@@ -11,13 +10,18 @@ from tqdm import tqdm
 
 from video2images.constants import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS
 
-
-def _exit_error(message: str) -> None:
-    sys.exit(f"\033[1;31m {message} \033[00m")
+VALID_SAMPLING_MODES = frozenset({"first", "uniform"})
 
 
 def _timestamp_folder_name() -> str:
     return "frames_folder_" + dt.now().strftime("%Y-%m-%d_%H-%M-%S")
+
+
+def _uniform_indices(fps: int, capture_rate: int) -> set:
+    """Return 1-based frame indices evenly distributed across 1..fps."""
+    if capture_rate >= fps:
+        return set(range(1, fps + 1))
+    return {int(i * fps / capture_rate) + 1 for i in range(capture_rate)}
 
 
 class Video2Images:
@@ -30,44 +34,82 @@ class Video2Images:
         capture_rate=None,
         save_format=".jpg",
         out_dir=None,
+        sampling_mode="first",
+        zero_pad=0,
+        quiet=False,
     ):
         """
         Args:
-            video_filepath (str): Source path of the video.
+            video_filepath (str | Path): Source path of the video.
             start_time (int, optional): Start time in seconds. Default 0.
             end_time (int, optional): End time in seconds. Default full duration.
             capture_rate (int, optional): Frames to capture per second. Default native FPS.
             save_format (str, optional): Output image extension. Default ``.jpg``.
-            out_dir (str, optional): Output directory. Default subdirectory in CWD.
+            out_dir (str | Path, optional): Output directory. Default subdirectory in CWD.
+            sampling_mode (str, optional): ``"first"`` (first N frames/sec) or
+                ``"uniform"`` (evenly spaced across each second). Default ``"first"``.
+            zero_pad (int, optional): Zero-padding width for frame filenames (e.g. ``6`` ->
+                ``000001.jpg``). Default ``0`` (no padding).
+            quiet (bool, optional): Suppress console output and progress bar. Default ``False``.
         """
         self.video_filepath = Path(video_filepath)
         self.start_time = start_time
         self.end_time = end_time
         self.capture_rate = capture_rate
-        self.save_format = save_format if save_format.startswith(".") else f".{save_format}"
-        self.out_dir = self._resolve_output_dir(out_dir)
+        self.save_format = (
+            save_format if save_format.startswith(".") else f".{save_format}"
+        )
+        self.sampling_mode = sampling_mode
+        self.zero_pad = zero_pad
+        self.quiet = quiet
+        self.total_frames = 0
+        self.fps = None
+        self.duration = None
 
+        # Validate inputs before creating any output directories
         if capture_rate is not None and capture_rate <= 0:
-            _exit_error("Capture Frame Capture Rate cannot be <= 0")
+            raise ValueError("Capture Frame Capture Rate cannot be <= 0")
+
+        if sampling_mode not in VALID_SAMPLING_MODES:
+            raise ValueError(
+                f"sampling_mode must be one of {sorted(VALID_SAMPLING_MODES)}"
+            )
+
+        if zero_pad < 0:
+            raise ValueError("zero_pad cannot be negative")
 
         if not self.video_filepath.is_file():
-            _exit_error("Input video file does not exist or is not a file")
+            raise FileNotFoundError(
+                f"Input video file does not exist or is not a file: {self.video_filepath}"
+            )
 
         file_extension = self._video_extension(self.video_filepath)
         if file_extension not in VIDEO_EXTENSIONS:
-            _exit_error("Input a Valid Video File")
+            raise ValueError(
+                f"Input a Valid Video File (got '.{file_extension}')"
+            )
 
         if self.save_format.lower() not in IMAGE_EXTENSIONS:
-            _exit_error("Input a valid image format")
+            raise ValueError(
+                f"Input a valid image format (got '{self.save_format}')"
+            )
+
+        if out_dir is not None and not Path(out_dir).is_dir():
+            raise FileNotFoundError(
+                f"Output directory does not exist! Please check the output path: {out_dir}"
+            )
 
         video_duration, vformat = self._get_duration()
-        print(
+        self.duration = video_duration
+        self._log(
             " Video Duration is "
             + f"\033[1;33m{vformat[0]}hr: {vformat[1]}min: {vformat[2]}sec \033[00m"
         )
 
         if self.end_time is not None and self.end_time > video_duration:
-            _exit_error("End time is greater than total duration of video")
+            raise ValueError("End time is greater than total duration of video")
+
+        self.out_dir = self._create_output_dir(out_dir)
 
         if self.start_time is not None or self.end_time is not None:
             if self.start_time is None:
@@ -89,26 +131,25 @@ class Video2Images:
 
         self._extract_frames()
 
-    def _resolve_output_dir(self, out_dir):
+    def _log(self, message: str) -> None:
+        if not self.quiet:
+            print(message)
+
+    def _create_output_dir(self, out_dir) -> Path:
         folder_name = _timestamp_folder_name()
         if out_dir is None:
             target = Path.cwd() / folder_name
-            target.mkdir(parents=True, exist_ok=False)
-            print(f"\033[1;36m -> Making directory in {target} \033[00m")
+            target.mkdir(parents=True, exist_ok=True)
+            self._log(f"\033[1;36m -> Making directory in {target} \033[00m")
             return target
 
-        base = Path(out_dir)
-        if not base.is_dir():
-            _exit_error("Output directory does not exist! Please check the output path")
-
-        target = base / folder_name
-        target.mkdir(parents=True, exist_ok=False)
+        target = Path(out_dir) / folder_name
+        target.mkdir(parents=True, exist_ok=True)
         return target
 
     @staticmethod
     def _video_extension(path: Path) -> str:
-        ext = path.suffix.lstrip(".").lower()
-        return ext
+        return path.suffix.lstrip(".").lower()
 
     def _get_duration(self):
         video = moviepy.editor.VideoFileClip(str(self.video_filepath))
@@ -124,29 +165,41 @@ class Video2Images:
         seconds %= 60
         return video_duration, [hours, mins, seconds]
 
+    def _format_filename(self, image_count: int) -> str:
+        if self.zero_pad > 0:
+            return f"{image_count:0{self.zero_pad}d}{self.save_format}"
+        return f"{image_count}{self.save_format}"
+
     def _extract_frames(self):
         video_reader = imageio.get_reader(str(self.video_filepath))
         meta_data = video_reader.get_meta_data()
         fps = int(meta_data["fps"])
+        self.fps = fps
 
-        print(" The input Video FPS is", fps, "frames/sec")
+        self._log(f" The input Video FPS is {fps} frames/sec")
 
         if self.capture_rate is None:
-            print(f" Capture rate is default FPS of input video i.e {fps} frames/sec")
+            self._log(
+                f" Capture rate is default FPS of input video i.e {fps} frames/sec"
+            )
             capture_rate = fps
         else:
-            print(" Capture rate is", self.capture_rate, "frames/sec")
+            self._log(f" Capture rate is {self.capture_rate} frames/sec")
             capture_rate = self.capture_rate
             if capture_rate > fps:
                 video_reader.close()
-                _exit_error(
+                raise ValueError(
                     "Capture rate cannot be greater than maximum FPS of input video"
                 )
 
         duration = meta_data["duration"]
         image_count = 1
         counter = 0
-        cycle = capture_rate
+        selected_indices = (
+            _uniform_indices(fps, capture_rate)
+            if self.sampling_mode == "uniform"
+            else set(range(1, capture_rate + 1))
+        )
 
         try:
             for _, img in tqdm(
@@ -154,10 +207,11 @@ class Video2Images:
                 desc="\033[1;37m Capturing Frames... \033[00m",
                 unit="iter",
                 total=int(round(duration) * meta_data["fps"]),
+                disable=self.quiet,
             ):
                 counter += 1
-                if counter <= cycle:
-                    out_path = self.out_dir / f"{image_count}{self.save_format}"
+                if counter in selected_indices:
+                    out_path = self.out_dir / self._format_filename(image_count)
                     imageio.imsave(str(out_path), im=img)
                     image_count += 1
                 if counter == fps:
@@ -165,6 +219,7 @@ class Video2Images:
         finally:
             video_reader.close()
 
-        print(
-            f"\033[1;32;40m Done. Total frames captured: {image_count - 1} \033[00m"
+        self.total_frames = image_count - 1
+        self._log(
+            f"\033[1;32;40m Done. Total frames captured: {self.total_frames} \033[00m"
         )
