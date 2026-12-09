@@ -419,6 +419,7 @@
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
       <a href="#playground">Playground</a>
+      <a href="#benchmarks">Benchmarks</a>
       <a href="#python-api">Python API</a>
       <a href="#cli">CLI</a>
       <a href="#formats">Formats</a>
@@ -786,6 +787,46 @@ Video2Images(
     <div class="code-wrap">
       <button class="copy-btn">Copy</button>
       <pre><code>python -m video2images --video_filepath /path/to/video.mp4 --out_dir /path/to/output</code></pre>
+    </div>
+  </section>
+
+  <!-- Benchmarks -->
+  <section id="benchmarks">
+    <h2>Performance Benchmarks</h2>
+    <p>
+      Measured across resolutions from <strong>480p to 4K</strong> using <code>benchmarks/benchmark.py</code>
+      (<code>video2images==1.5</code>, Apple Silicon arm64, 30 FPS MP4 videos).
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Resolution</th>
+          <th>Duration</th>
+          <th>Mode</th>
+          <th>Format</th>
+          <th>Frames Saved</th>
+          <th>Time</th>
+          <th>Throughput</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>480p (854×480)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>0.40s</td><td><strong>747.7 frames/s</strong></td></tr>
+        <tr><td>480p (854×480)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.18s</td><td><strong>280.0 frames/s</strong></td></tr>
+        <tr><td>480p (854×480)</td><td>10s</td><td>5 fps uniform</td><td><code>.png</code></td><td>50</td><td>0.21s</td><td><strong>236.7 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>0.70s</td><td><strong>426.7 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.34s</td><td><strong>146.2 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>5 fps uniform</td><td><code>.png</code></td><td>50</td><td>0.42s</td><td><strong>119.2 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>1.54s</td><td><strong>194.6 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.71s</td><td><strong>70.6 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>5 fps uniform</td><td><code>.png</code></td><td>50</td><td>0.88s</td><td><strong>57.0 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>150</td><td>2.97s</td><td><strong>50.4 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>25</td><td>1.45s</td><td><strong>17.3 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform</td><td><code>.png</code></td><td>25</td><td>1.78s</td><td><strong>14.0 frames/s</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="code-wrap">
+      <button class="copy-btn">Copy</button>
+      <pre><code>python benchmarks/benchmark.py</code></pre>
     </div>
   </section>
 

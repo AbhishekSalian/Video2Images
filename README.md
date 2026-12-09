@@ -213,6 +213,31 @@ setup.py               # Package metadata and console_scripts
 <img src="https://raw.githubusercontent.com/AbhishekSalian/Video2Images/master/image/output_ss.png"></a>
 </p>
 
+## Benchmarks
+
+Measured with `benchmarks/benchmark.py` (`video2images==1.5`, Apple Silicon arm64, Python 3.14, 30 FPS MP4 videos):
+
+| Resolution | Duration | Mode | Format | Frames Saved | Time (s) | Throughput |
+|---|---:|---|---|---:|---:|---:|
+| 480p (854×480) | 10s | All frames (30 fps) | `.jpg` | 300 | 0.40s | **747.7 frames/s** |
+| 480p (854×480) | 10s | 5 fps uniform | `.jpg` | 50 | 0.18s | **280.0 frames/s** |
+| 480p (854×480) | 10s | 5 fps uniform | `.png` | 50 | 0.21s | **236.7 frames/s** |
+| 720p (1280×720) | 10s | All frames (30 fps) | `.jpg` | 300 | 0.70s | **426.7 frames/s** |
+| 720p (1280×720) | 10s | 5 fps uniform | `.jpg` | 50 | 0.34s | **146.2 frames/s** |
+| 720p (1280×720) | 10s | 5 fps uniform | `.png` | 50 | 0.42s | **119.2 frames/s** |
+| 1080p (1920×1080) | 10s | All frames (30 fps) | `.jpg` | 300 | 1.54s | **194.6 frames/s** |
+| 1080p (1920×1080) | 10s | 5 fps uniform | `.jpg` | 50 | 0.71s | **70.6 frames/s** |
+| 1080p (1920×1080) | 10s | 5 fps uniform | `.png` | 50 | 0.88s | **57.0 frames/s** |
+| 4K (3840×2160) | 5s | All frames (30 fps) | `.jpg` | 150 | 2.97s | **50.4 frames/s** |
+| 4K (3840×2160) | 5s | 5 fps uniform | `.jpg` | 25 | 1.45s | **17.3 frames/s** |
+| 4K (3840×2160) | 5s | 5 fps uniform | `.png` | 25 | 1.78s | **14.0 frames/s** |
+
+Reproduce on your own machine:
+
+```bash
+python benchmarks/benchmark.py
+```
+
 ## Author
 
 I will be happy to connect with you guys!!
