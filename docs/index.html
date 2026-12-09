@@ -423,6 +423,7 @@
       <a href="#python-api">Python API</a>
       <a href="#cli">CLI</a>
       <a href="#formats">Formats</a>
+      <a href="#releases">Releases</a>
       <a href="#citation">Citation</a>
       <a href="https://github.com/AbhishekSalian/Video2Images" target="_blank" rel="noopener">GitHub</a>
     </nav>
@@ -871,6 +872,32 @@ Video2Images(
       <span class="pill">.tif</span>
       <span class="pill">.dicom</span>
       <span class="pill">.dcm</span>
+    </div>
+  </section>
+
+  <!-- Release Notes -->
+  <section id="releases">
+    <h2>Release Notes</h2>
+    <p>
+      Highlights from recent releases. See the full <a href="https://github.com/AbhishekSalian/Video2Images/blob/main/CHANGELOG.md" target="_blank" rel="noopener">CHANGELOG.md</a> on GitHub.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>v1.6.1 · Dec 2026</h3>
+        <p>Dropped <code>moviepy</code> (only 3 direct deps), added multi-threaded <code>workers</code> (up to <strong>1,615 frames/s</strong> at 480p and <strong>455 frames/s</strong> at 1080p), and added reproducible 480p–4K benchmarks.</p>
+      </div>
+      <div class="card">
+        <h3>v1.5 · Dec 2026</h3>
+        <p>Added <code>sampling_mode="uniform"</code>, <code>zero_pad</code> filenames, <code>quiet=True</code>, proper Python exceptions, input validation before folder creation, and the interactive browser playground.</p>
+      </div>
+      <div class="card">
+        <h3>v1.4 · Dec 2026</h3>
+        <p>Full Windows, macOS, and Linux compatibility with <code>pathlib</code>, standardized package layout, <code>console_scripts</code> CLI, unit/integration tests, GitHub Actions CI, and automated PyPI publishing.</p>
+      </div>
+      <div class="card">
+        <h3>v1.0 – v1.3 · 2020–2021</h3>
+        <p>Initial release with custom capture rate, time-interval clipping, CLI support, Windows path fixes, and Zenodo DOI archival.</p>
+      </div>
     </div>
   </section>
 
