@@ -7,7 +7,7 @@
 [![made-with-python](https://img.shields.io/badge/Made%20with-Python-1f425f.svg)](https://www.python.org/)
 [![install](https://img.shields.io/badge/pip%20install-video2images-green)](https://pypi.org/project/video2images/)
 
-[![DOI](https://zenodo.org/badge/299598465.svg)](https://zenodo.org/badge/latestdoi/299598465)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.4384147-blue)](https://zenodo.org/badge/latestdoi/299598465)
 [![Downloads](https://pepy.tech/badge/video2images)](https://pepy.tech/project/video2images)
 [![Downloads](https://pepy.tech/badge/video2images/month)](https://pepy.tech/project/video2images)
 [![Downloads](https://pepy.tech/badge/video2images/week)](https://pepy.tech/project/video2images)
