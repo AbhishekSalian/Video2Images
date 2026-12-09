@@ -21,8 +21,18 @@ A library that helps to convert volumetric video data into image frames with adj
 The main reason why I created this library is to ease the video to image frames conversion process. During video annotation we need frames of an video or a subpart of a video and that too custom frame capture rate, so this problems led to this library development.
 
 ## How to install?
-```pip install video2images```
 
+From PyPI:
+
+```bash
+pip install video2images
+```
+
+From a local clone (Windows, macOS, or Linux):
+
+```bash
+pip install -e .
+```
 
 ## Requirements
 It will be automatically installed
@@ -137,18 +147,47 @@ Video2Images(video_filepath="--path-to-video-file--",
              out_dir="--path-to-output-directory--")
 
 ```
-## From command line 
-We can convert video frames to images by using simple command line as follows
-```
-$video2images --video_filepath <input video filepath> \
---start_time <some integer number in seconds> \ 
---end_time <some integer number in seconds> \
---capture_rate <some integer capture rate> \
---save_format <any one image extension> \
---out_dir <output folder name where all images will be pushed>
+## From command line
+
+After installation, use the `video2images` command on any platform. Paths may be absolute or relative; use forward slashes or your OS-native separators.
+
+**Linux / macOS:**
+
+```bash
+video2images --video_filepath /path/to/video.mp4 \
+  --start_time 120 \
+  --end_time 600 \
+  --capture_rate 20 \
+  --save_format .jpg \
+  --out_dir /path/to/output
 ```
 
-#### **Note**:- The output will be saved in a folder named frames_folder_{timestamp}
+**Windows (Command Prompt or PowerShell):**
+
+```bat
+video2images --video_filepath C:\Videos\input.mp4 --out_dir C:\Videos\output
+```
+
+You can also run without installing a console script:
+
+```bash
+python -m video2images --video_filepath /path/to/video.mp4 --out_dir /path/to/output
+```
+
+#### **Note**:- The output will be saved in a subfolder named `frames_folder_{timestamp}` under the chosen (or current) directory.
+
+## Project layout
+
+```
+video2images/          # Python package
+  core.py              # Video2Images class
+  cli.py               # Command-line entry
+  constants.py         # Supported file extensions
+  __main__.py          # python -m video2images
+requirements.txt       # Dependency list for local dev
+pyproject.toml         # PEP 517 build config
+setup.py               # Package metadata and console_scripts
+```
 
 
 ## Output Process Screenshot

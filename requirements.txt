@@ -1,0 +1,4 @@
+tqdm
+imageio
+imageio-ffmpeg>=0.4.2
+moviepy
