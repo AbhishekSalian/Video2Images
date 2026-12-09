@@ -67,6 +67,12 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Suppress progress bar and console output",
     )
+    optional.add_argument(
+        "--workers",
+        type=int,
+        help="Number of worker threads for parallel image saving (default: 1)",
+        default=1,
+    )
     return parser
 
 
@@ -83,6 +89,7 @@ def main(argv=None) -> None:
             sampling_mode=args.sampling_mode,
             zero_pad=args.zero_pad,
             quiet=args.quiet,
+            workers=args.workers,
         )
     except (ValueError, FileNotFoundError) as exc:
         sys.exit(f"\033[1;31m {exc} \033[00m")

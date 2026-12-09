@@ -11,7 +11,7 @@ requirements = [
 
 setup(
     name="video2images",
-    version="1.6",
+    version="1.6.1",
     description="Video 2 Image converter",
     long_description=long_description,
     long_description_content_type="text/markdown",

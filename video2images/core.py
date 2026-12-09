@@ -1,11 +1,12 @@
 """Convert video files to image frames with optional clipping and capture rate."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime as dt
 from pathlib import Path
+import subprocess
 
 import imageio
-import moviepy.editor
-from moviepy.video.io.ffmpeg_tools import ffmpeg_extract_subclip
+import imageio_ffmpeg
 from tqdm import tqdm
 
 from video2images.constants import IMAGE_EXTENSIONS, VIDEO_EXTENSIONS
@@ -24,6 +25,32 @@ def _uniform_indices(fps: int, capture_rate: int) -> set:
     return {int(i * fps / capture_rate) + 1 for i in range(capture_rate)}
 
 
+def _extract_subclip_ffmpeg(
+    source: Path, start_time: int, end_time: int, target: Path
+) -> None:
+    """Extract a subclip using the bundled FFmpeg binary (no moviepy required)."""
+    ffmpeg_exe = imageio_ffmpeg.get_ffmpeg_exe()
+    cmd = [
+        ffmpeg_exe,
+        "-y",
+        "-ss",
+        str(start_time),
+        "-to",
+        str(end_time),
+        "-i",
+        str(source),
+        "-c",
+        "copy",
+        str(target),
+    ]
+    subprocess.run(
+        cmd,
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
 class Video2Images:
 
     def __init__(
@@ -37,6 +64,7 @@ class Video2Images:
         sampling_mode="first",
         zero_pad=0,
         quiet=False,
+        workers=1,
     ):
         """
         Args:
@@ -51,6 +79,8 @@ class Video2Images:
             zero_pad (int, optional): Zero-padding width for frame filenames (e.g. ``6`` ->
                 ``000001.jpg``). Default ``0`` (no padding).
             quiet (bool, optional): Suppress console output and progress bar. Default ``False``.
+            workers (int, optional): Number of worker threads for parallel image saving.
+                Default ``1`` (sequential). Values ``> 1`` speed up high-res/PNG exports.
         """
         self.video_filepath = Path(video_filepath)
         self.start_time = start_time
@@ -62,6 +92,7 @@ class Video2Images:
         self.sampling_mode = sampling_mode
         self.zero_pad = zero_pad
         self.quiet = quiet
+        self.workers = workers
         self.total_frames = 0
         self.fps = None
         self.duration = None
@@ -77,6 +108,9 @@ class Video2Images:
 
         if zero_pad < 0:
             raise ValueError("zero_pad cannot be negative")
+
+        if workers < 1:
+            raise ValueError("workers must be >= 1")
 
         if not self.video_filepath.is_file():
             raise FileNotFoundError(
@@ -121,11 +155,11 @@ class Video2Images:
                 f"{self.video_filepath.stem}_cut{self.video_filepath.suffix}"
             )
             cut_path = self.out_dir / cut_name
-            ffmpeg_extract_subclip(
-                str(self.video_filepath),
+            _extract_subclip_ffmpeg(
+                self.video_filepath,
                 self.start_time,
                 self.end_time,
-                targetname=str(cut_path),
+                cut_path,
             )
             self.video_filepath = cut_path
 
@@ -152,11 +186,12 @@ class Video2Images:
         return path.suffix.lstrip(".").lower()
 
     def _get_duration(self):
-        video = moviepy.editor.VideoFileClip(str(self.video_filepath))
+        reader = imageio.get_reader(str(self.video_filepath))
         try:
-            video_duration = int(video.duration)
+            meta = reader.get_meta_data()
+            video_duration = int(meta["duration"])
         finally:
-            video.close()
+            reader.close()
 
         seconds = video_duration
         hours = seconds // 3600
@@ -202,20 +237,40 @@ class Video2Images:
         )
 
         try:
-            for _, img in tqdm(
-                enumerate(video_reader),
-                desc="\033[1;37m Capturing Frames... \033[00m",
-                unit="iter",
-                total=int(round(duration) * meta_data["fps"]),
-                disable=self.quiet,
-            ):
-                counter += 1
-                if counter in selected_indices:
-                    out_path = self.out_dir / self._format_filename(image_count)
-                    imageio.imsave(str(out_path), im=img)
-                    image_count += 1
-                if counter == fps:
-                    counter = 0
+            if self.workers > 1:
+                futures = []
+                with ThreadPoolExecutor(max_workers=self.workers) as pool:
+                    for _, img in tqdm(
+                        enumerate(video_reader),
+                        desc="\033[1;37m Capturing Frames... \033[00m",
+                        unit="iter",
+                        total=int(round(duration) * meta_data["fps"]),
+                        disable=self.quiet,
+                    ):
+                        counter += 1
+                        if counter in selected_indices:
+                            out_path = self.out_dir / self._format_filename(image_count)
+                            futures.append(pool.submit(imageio.imsave, str(out_path), im=img))
+                            image_count += 1
+                        if counter == fps:
+                            counter = 0
+                    for fut in futures:
+                        fut.result()
+            else:
+                for _, img in tqdm(
+                    enumerate(video_reader),
+                    desc="\033[1;37m Capturing Frames... \033[00m",
+                    unit="iter",
+                    total=int(round(duration) * meta_data["fps"]),
+                    disable=self.quiet,
+                ):
+                    counter += 1
+                    if counter in selected_indices:
+                        out_path = self.out_dir / self._format_filename(image_count)
+                        imageio.imsave(str(out_path), im=img)
+                        image_count += 1
+                    if counter == fps:
+                        counter = 0
         finally:
             video_reader.close()
 

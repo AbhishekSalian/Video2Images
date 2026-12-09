@@ -28,6 +28,7 @@ class TestCLI(unittest.TestCase):
         self.assertEqual(args.sampling_mode, "first")
         self.assertEqual(args.zero_pad, 0)
         self.assertFalse(args.quiet)
+        self.assertEqual(args.workers, 1)
 
     def test_parser_all_arguments(self):
         parser = cli.build_parser()
@@ -83,6 +84,8 @@ class TestCLI(unittest.TestCase):
                     "--zero_pad",
                     "4",
                     "--quiet",
+                    "--workers",
+                    "4",
                 ]
             )
         mock_v2i.assert_called_once_with(
@@ -95,6 +98,7 @@ class TestCLI(unittest.TestCase):
             sampling_mode="uniform",
             zero_pad=4,
             quiet=True,
+            workers=4,
         )
 
     def test_main_converts_validation_errors_to_system_exit(self):

@@ -26,7 +26,7 @@ def _create_sample_video(path: Path, fps: int = 4, duration_sec: int = 2) -> Non
         writer.close()
 
 
-@unittest.skipUnless(HAS_DEPS, "Requires real imageio, moviepy, and tqdm installed")
+@unittest.skipUnless(HAS_DEPS, "Requires real imageio, imageio-ffmpeg, and tqdm installed")
 class TestVideo2ImagesIntegration(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

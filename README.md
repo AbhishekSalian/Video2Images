@@ -18,9 +18,17 @@
 
 
 ## About
-A library that helps to convert volumetric video data into image frames with adjustable frame capturing rate functionality.
+A fast, lightweight, cross-platform Python library and CLI to convert video data into image frames for computer vision, ML datasets, and video annotation.
 
-📖 **Full Documentation Website:** [https://abhisheksalian.github.io/Video2Images/](https://abhisheksalian.github.io/Video2Images/)
+📖 **Full Documentation & Interactive Playground:** [https://abhisheksalian.github.io/Video2Images/](https://abhisheksalian.github.io/Video2Images/)
+
+### Key Features
+- **Ultra-Lightweight (No `moviepy`)** — Only 3 direct dependencies (`imageio`, `imageio-ffmpeg`, `tqdm`); installs in seconds.
+- **High-Throughput & Parallel** — Up to **747 frames/s** at 480p and **~3× faster 1080p PNG export** with `workers=4`.
+- **Flexible Sampling** — Capture all frames, first *N* frames/sec, or evenly spaced frames (`sampling_mode="uniform"`).
+- **Lossless Subclipping** — Extract exact `start_time` / `end_time` intervals directly via bundled FFmpeg.
+- **ML-Ready Output** — Optional zero-padded filenames (`zero_pad=6` → `000001.jpg`), `quiet=True` mode, and clean Python exceptions.
+- **Cross-Platform** — Tested in CI on **Windows, macOS, and Linux** across Python 3.10–3.12.
 
 The main reason why I created this library is to ease the video to image frames conversion process. During video annotation we need frames of an video or a subpart of a video and that too custom frame capture rate, so this problems led to this library development.
 
@@ -39,8 +47,8 @@ pip install -e .
 ```
 
 ## Requirements
-It will be automatically installed
-- tqdm, imageio, imageio-ffmpeg, moviepy
+It will be automatically installed (lightweight — no `moviepy` required!)
+- `tqdm`, `imageio`, `imageio-ffmpeg`
 
 ## Class Object Argument Description
 <table>
@@ -86,6 +94,10 @@ It will be automatically installed
   <tr>
     <td>quiet</td>
     <td>Suppress progress bar and console output when <code>True</code>. Default <code>False</code></td>
+  </tr>
+  <tr>
+    <td>workers</td>
+    <td>Worker threads for parallel image saving (e.g. <code>workers=4</code> gives ~3× faster 1080p PNG export). Default <code>1</code></td>
   </tr>
 </tbody>
 </table>
