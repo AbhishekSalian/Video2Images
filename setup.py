@@ -6,7 +6,8 @@ with open("README.md", encoding="utf-8") as f:
 requirements = [
     "tqdm",
     "imageio",
-    "moviepy",
+    # moviepy 2.x removed `moviepy.editor`, which core.py imports.
+    "moviepy<2",
     "imageio-ffmpeg>=0.4.2",
 ]
 

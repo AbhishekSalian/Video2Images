@@ -1,4 +1,4 @@
 tqdm
 imageio
+moviepy<2
 imageio-ffmpeg>=0.4.2
-moviepy
