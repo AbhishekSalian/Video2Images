@@ -414,7 +414,7 @@
 
 <header>
   <div class="nav-inner">
-    <a class="brand" href="#">Video2Images <span>v1.5</span></a>
+    <a class="brand" href="#">Video2Images <span>v1.6</span></a>
     <nav>
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
@@ -490,20 +490,28 @@
     </p>
     <div class="grid">
       <div class="card">
-        <h3>Adjustable Capture Rate</h3>
-        <p>Capture all native frames or only the first <em>N</em> frames per second to control dataset size.</p>
+        <h3>Ultra-Lightweight (No MoviePy)</h3>
+        <p>Only 3 direct dependencies (<code>imageio</code>, <code>imageio-ffmpeg</code>, <code>tqdm</code>) — installs in seconds with zero bloated transitive packages.</p>
       </div>
       <div class="card">
-        <h3>Time-Interval Clipping</h3>
-        <p>Specify <code>start_time</code> and/or <code>end_time</code> in seconds to extract frames from a specific segment.</p>
+        <h3>Blazing Fast &amp; Parallel</h3>
+        <p>Up to <strong>747 frames/s</strong> at 480p and <strong>~3× faster 1080p PNG export</strong> with multi-threaded <code>workers=4</code>.</p>
+      </div>
+      <div class="card">
+        <h3>Smart Frame Sampling</h3>
+        <p>Capture native FPS, first <em>N</em> frames/sec, or evenly spaced frames via <code>sampling_mode="uniform"</code> with optional <code>zero_pad</code> naming.</p>
+      </div>
+      <div class="card">
+        <h3>Lossless FFmpeg Clipping</h3>
+        <p>Extract exact segments with <code>start_time</code> and <code>end_time</code> using bundled FFmpeg stream copy.</p>
       </div>
       <div class="card">
         <h3>Cross-Platform CLI &amp; API</h3>
-        <p>Use from Python or run <code>video2images</code> / <code>python -m video2images</code> on Windows, macOS, and Linux.</p>
+        <p>Works seamlessly on Windows, macOS, and Linux via Python API, <code>video2images</code> CLI, or <code>python -m video2images</code>.</p>
       </div>
       <div class="card">
         <h3>Multiple Formats</h3>
-        <p>Reads 7 common video formats and exports to JPG, PNG, BMP, TIFF, or DICOM.</p>
+        <p>Reads 7 common video formats (MP4, MOV, AVI, MKV, WMV, MPG) and exports to JPG, PNG, BMP, TIFF, or DICOM.</p>
       </div>
     </div>
   </section>
@@ -715,6 +723,12 @@
           <td><code>bool</code></td>
           <td><code>False</code></td>
           <td>Suppress progress bar and console output (ideal for notebooks and pipelines).</td>
+        </tr>
+        <tr>
+          <td><code>workers</code></td>
+          <td><code>int</code></td>
+          <td><code>1</code></td>
+          <td>Worker threads for parallel image saving (e.g. <code>workers=4</code> gives ~3× faster 1080p PNG export).</td>
         </tr>
       </tbody>
     </table>

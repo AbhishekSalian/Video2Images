@@ -6,14 +6,12 @@ with open("README.md", encoding="utf-8") as f:
 requirements = [
     "tqdm",
     "imageio",
-    # moviepy 2.x removed `moviepy.editor`, which core.py imports.
-    "moviepy<2",
     "imageio-ffmpeg>=0.4.2",
 ]
 
 setup(
     name="video2images",
-    version="1.5",
+    version="1.6",
     description="Video 2 Image converter",
     long_description=long_description,
     long_description_content_type="text/markdown",
