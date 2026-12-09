@@ -1,0 +1,27 @@
+{
+  "title": "Video2Images: A python library for video frames extraction for video annotation based task",
+  "description": "A cross-platform Python library and CLI to convert videos into image frames with adjustable capture rates, time-interval clipping, sampling modes, and multiple output formats.",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Salian, Abhishek C."
+    }
+  ],
+  "keywords": [
+    "video",
+    "frame extraction",
+    "video annotation",
+    "computer vision",
+    "dataset",
+    "ffmpeg",
+    "python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AbhishekSalian/Video2Images",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ]
+}
