@@ -292,6 +292,42 @@
       color: var(--text);
     }
 
+    /* Processing pipeline */
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.5rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .flow-step {
+      flex: 1 1 150px;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.8rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.88rem;
+    }
+    .flow-step strong { color: var(--text); font-size: 0.92rem; }
+    .flow-step span { color: var(--muted); }
+    .flow-arrow {
+      align-self: center;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+    @media (max-width: 640px) {
+      .flow-arrow { width: 100%; text-align: center; transform: rotate(90deg); }
+    }
+
+    /* Timeline diagram */
+    .timeline svg { width: 100%; height: auto; display: block; }
+    .timeline text { font-family: inherit; font-size: 13px; fill: var(--text); }
+    .timeline text.muted { fill: var(--muted); }
+
     footer {
       border-top: 1px solid var(--border);
       background: var(--bg-alt);
@@ -417,6 +453,57 @@
       <img src="assets/output_ss.png" alt="Terminal output progress screenshot" />
       <figcaption>Live terminal progress bar showing video duration, FPS, capture rate, and total frames saved.</figcaption>
     </figure>
+
+    <h3>Processing Pipeline</h3>
+    <div class="flow">
+      <div class="flow-step"><strong>1. Prepare folder</strong><span>Creates <code>frames_folder_&lt;timestamp&gt;/</code> inside <code>out_dir</code> (or the current folder)</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><strong>2. Validate</strong><span>Checks <code>capture_rate</code>, the video extension, the image format, and the time range</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><strong>3. Clip (optional)</strong><span>FFmpeg cuts the segment into <code>&lt;name&gt;_cut.&lt;ext&gt;</code> in the output folder</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><strong>4. Decode</strong><span>Reads frames from the video (or the clip) with imageio</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><strong>5. Sample</strong><span>Keeps the first <code>capture_rate</code> frames of every second</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step"><strong>6. Save</strong><span>Writes <code>1.jpg</code>, <code>2.jpg</code>, ... into the output folder</span></div>
+    </div>
+
+    <h3>Time-Range Clipping</h3>
+    <p>
+      Example: a 20-minute (1200 s) video with <code>start_time=120</code> and <code>end_time=600</code>.
+      Only the highlighted segment is clipped and processed. If only <code>start_time</code> is set,
+      the segment runs to the end of the video. If only <code>end_time</code> is set, it starts at 0 s.
+    </p>
+    <figure class="figure timeline">
+      <svg viewBox="0 0 760 130" role="img" aria-label="Timeline of a 1200 second video with the 120 to 600 second segment selected">
+        <!-- Full video -->
+        <rect x="20" y="60" width="720" height="22" rx="6" fill="#e2e8f0"/>
+        <!-- Selected segment: 120s to 600s on a 1200s scale (0.6 px per second) -->
+        <rect x="92" y="60" width="288" height="22" rx="6" fill="#2563eb"/>
+        <!-- Markers -->
+        <line x1="92" y1="48" x2="92" y2="90" stroke="#0f172a" stroke-width="2"/>
+        <line x1="380" y1="48" x2="380" y2="90" stroke="#0f172a" stroke-width="2"/>
+        <!-- Labels -->
+        <text x="92" y="38" text-anchor="middle">start_time = 120s</text>
+        <text x="380" y="38" text-anchor="middle">end_time = 600s</text>
+        <text class="muted" x="56" y="75" text-anchor="middle">not processed</text>
+        <text class="muted" x="560" y="75" text-anchor="middle">not processed</text>
+        <text x="236" y="112" text-anchor="middle" font-weight="600" fill="#2563eb">Clipped to &lt;name&gt;_cut.mp4 → frames extracted</text>
+        <text class="muted" x="20" y="112" text-anchor="start">0 s</text>
+        <text class="muted" x="740" y="112" text-anchor="end">1200 s</text>
+      </svg>
+      <figcaption>Only the selected 120 s to 600 s segment is clipped with FFmpeg and processed.</figcaption>
+    </figure>
+
+    <h3>Output Folder Layout</h3>
+    <pre><code>Output directory (out_dir, or the current folder)
+└── frames_folder_2026-12-09_14-30-00/
+    ├── sample_cut.mp4      ← only when start_time or end_time is set
+    ├── 1.jpg
+    ├── 2.jpg
+    ├── 3.jpg
+    └── ...</code></pre>
   </section>
 
   <!-- Python API -->
