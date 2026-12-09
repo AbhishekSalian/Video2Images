@@ -628,6 +628,7 @@
 
       <div class="pg-actions">
         <button id="pg-run" class="btn primary" type="button">Extract Frames</button>
+        <button id="pg-download-all" class="btn" type="button" style="display: none;">Download All (.zip)</button>
         <span id="pg-status" class="pg-status">Select a video file to test frame extraction in-browser (up to 30 frames previewed).</span>
       </div>
 
@@ -844,6 +845,7 @@ Video2Images(
   </p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -866,10 +868,12 @@ Video2Images(
     const fmtInput = document.getElementById("pg-format");
     const padInput = document.getElementById("pg-pad");
     const runBtn = document.getElementById("pg-run");
+    const downloadAllBtn = document.getElementById("pg-download-all");
     const statusEl = document.getElementById("pg-status");
     const galleryEl = document.getElementById("pg-gallery");
     const pyOut = document.getElementById("pg-python");
     const cliOut = document.getElementById("pg-cli");
+    let extractedFrames = [];
 
     function updateSnippets() {
       const fname = fileInput.files[0]?.name || "path/to/video.mp4";
@@ -915,6 +919,8 @@ Video2Images(
       }
 
       galleryEl.innerHTML = "";
+      extractedFrames = [];
+      downloadAllBtn.style.display = "none";
       statusEl.textContent = "Loading video...";
       runBtn.disabled = true;
 
@@ -968,6 +974,7 @@ Video2Images(
           const dataUrl = canvas.toDataURL(mime, 0.9);
           const num = pad > 0 ? String(idx + 1).padStart(pad, "0") : String(idx + 1);
           const fname = `${num}${fmt}`;
+          extractedFrames.push({ fname, dataUrl });
 
           const card = document.createElement("div");
           card.className = "pg-thumb";
@@ -975,12 +982,40 @@ Video2Images(
           galleryEl.appendChild(card);
         }
 
-        statusEl.textContent = `Done! Extracted ${timestamps.length} frames (${video.videoWidth}×${video.videoHeight}). Click any filename to download.`;
+        if (extractedFrames.length > 0) {
+          downloadAllBtn.style.display = "inline-block";
+        }
+        statusEl.textContent = `Done! Extracted ${timestamps.length} frames (${video.videoWidth}×${video.videoHeight}). Download all as ZIP or click any filename.`;
       } catch (err) {
         statusEl.textContent = `Error: ${err.message}`;
       } finally {
         URL.revokeObjectURL(url);
         runBtn.disabled = false;
+      }
+    });
+
+    downloadAllBtn.addEventListener("click", async () => {
+      if (!extractedFrames.length || typeof JSZip === "undefined") return;
+      downloadAllBtn.disabled = true;
+      downloadAllBtn.textContent = "Zipping...";
+      try {
+        const zip = new JSZip();
+        const now = new Date();
+        const ts = now.toISOString().replace("T", "_").replace(/:/g, "-").slice(0, 19);
+        const folder = zip.folder(`frames_folder_${ts}`);
+        extractedFrames.forEach(({ fname, dataUrl }) => {
+          const base64 = dataUrl.split(",")[1];
+          folder.file(fname, base64, { base64: true });
+        });
+        const blob = await zip.generateAsync({ type: "blob" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `frames_folder_${ts}.zip`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      } finally {
+        downloadAllBtn.disabled = false;
+        downloadAllBtn.textContent = "Download All (.zip)";
       }
     });
   })();
