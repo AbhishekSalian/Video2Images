@@ -24,7 +24,7 @@ A fast, lightweight, cross-platform Python library and CLI to convert video data
 
 ### Key Features
 - **Ultra-Lightweight (No `moviepy`)** — Only 3 direct dependencies (`imageio`, `imageio-ffmpeg`, `tqdm`); installs in seconds.
-- **High-Throughput & Parallel** — Up to **747 frames/s** at 480p and **~3× faster 1080p PNG export** with `workers=4`.
+- **High-Throughput & Parallel** — Up to **1,615 frames/s** at 480p, **455 frames/s** at 1080p, and **121 frames/s** at 4K with `workers=4`.
 - **Flexible Sampling** — Capture all frames, first *N* frames/sec, or evenly spaced frames (`sampling_mode="uniform"`).
 - **Lossless Subclipping** — Extract exact `start_time` / `end_time` intervals directly via bundled FFmpeg.
 - **ML-Ready Output** — Optional zero-padded filenames (`zero_pad=6` → `000001.jpg`), `quiet=True` mode, and clean Python exceptions.
@@ -227,22 +227,26 @@ setup.py               # Package metadata and console_scripts
 
 ## Benchmarks
 
-Measured with `benchmarks/benchmark.py` (`video2images==1.5`, Apple Silicon arm64, Python 3.14, 30 FPS MP4 videos):
+Measured with `benchmarks/benchmark.py` (`video2images==1.6.1`, Apple Silicon arm64, Python 3.14, 30 FPS MP4 videos):
 
 | Resolution | Duration | Mode | Format | Frames Saved | Time (s) | Throughput |
 |---|---:|---|---|---:|---:|---:|
-| 480p (854×480) | 10s | All frames (30 fps) | `.jpg` | 300 | 0.40s | **747.7 frames/s** |
-| 480p (854×480) | 10s | 5 fps uniform | `.jpg` | 50 | 0.18s | **280.0 frames/s** |
-| 480p (854×480) | 10s | 5 fps uniform | `.png` | 50 | 0.21s | **236.7 frames/s** |
-| 720p (1280×720) | 10s | All frames (30 fps) | `.jpg` | 300 | 0.70s | **426.7 frames/s** |
-| 720p (1280×720) | 10s | 5 fps uniform | `.jpg` | 50 | 0.34s | **146.2 frames/s** |
-| 720p (1280×720) | 10s | 5 fps uniform | `.png` | 50 | 0.42s | **119.2 frames/s** |
-| 1080p (1920×1080) | 10s | All frames (30 fps) | `.jpg` | 300 | 1.54s | **194.6 frames/s** |
-| 1080p (1920×1080) | 10s | 5 fps uniform | `.jpg` | 50 | 0.71s | **70.6 frames/s** |
-| 1080p (1920×1080) | 10s | 5 fps uniform | `.png` | 50 | 0.88s | **57.0 frames/s** |
-| 4K (3840×2160) | 5s | All frames (30 fps) | `.jpg` | 150 | 2.97s | **50.4 frames/s** |
-| 4K (3840×2160) | 5s | 5 fps uniform | `.jpg` | 25 | 1.45s | **17.3 frames/s** |
-| 4K (3840×2160) | 5s | 5 fps uniform | `.png` | 25 | 1.78s | **14.0 frames/s** |
+| 480p (854×480) | 10s | All frames (30 fps) | `.jpg` | 300 | 0.41s | **723.1 frames/s** |
+| 480p (854×480) | 10s | All frames (30 fps, 4 workers) | `.jpg` | 300 | 0.19s | **1,615.8 frames/s** |
+| 480p (854×480) | 10s | 5 fps uniform | `.jpg` | 50 | 0.18s | **276.5 frames/s** |
+| 480p (854×480) | 10s | 5 fps uniform (4 workers) | `.png` | 50 | 0.15s | **325.9 frames/s** |
+| 720p (1280×720) | 10s | All frames (30 fps) | `.jpg` | 300 | 0.69s | **435.2 frames/s** |
+| 720p (1280×720) | 10s | All frames (30 fps, 4 workers) | `.jpg` | 300 | 0.32s | **932.9 frames/s** |
+| 720p (1280×720) | 10s | 5 fps uniform | `.jpg` | 50 | 0.33s | **151.6 frames/s** |
+| 720p (1280×720) | 10s | 5 fps uniform (4 workers) | `.png` | 50 | 0.27s | **187.4 frames/s** |
+| 1080p (1920×1080) | 10s | All frames (30 fps) | `.jpg` | 300 | 1.56s | **192.7 frames/s** |
+| 1080p (1920×1080) | 10s | All frames (30 fps, 4 workers) | `.jpg` | 300 | 0.66s | **455.4 frames/s** |
+| 1080p (1920×1080) | 10s | 5 fps uniform | `.jpg` | 50 | 0.68s | **73.2 frames/s** |
+| 1080p (1920×1080) | 10s | 5 fps uniform (4 workers) | `.png` | 50 | 0.56s | **88.6 frames/s** |
+| 4K (3840×2160) | 5s | All frames (30 fps) | `.jpg` | 150 | 2.95s | **50.8 frames/s** |
+| 4K (3840×2160) | 5s | All frames (30 fps, 4 workers) | `.jpg` | 150 | 1.24s | **121.2 frames/s** |
+| 4K (3840×2160) | 5s | 5 fps uniform | `.jpg` | 25 | 1.38s | **18.1 frames/s** |
+| 4K (3840×2160) | 5s | 5 fps uniform (4 workers) | `.png` | 25 | 1.08s | **23.2 frames/s** |
 
 Reproduce on your own machine:
 

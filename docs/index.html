@@ -495,7 +495,7 @@
       </div>
       <div class="card">
         <h3>Blazing Fast &amp; Parallel</h3>
-        <p>Up to <strong>747 frames/s</strong> at 480p and <strong>~3× faster 1080p PNG export</strong> with multi-threaded <code>workers=4</code>.</p>
+        <p>Up to <strong>1,615 frames/s</strong> at 480p, <strong>455 frames/s</strong> at 1080p, and <strong>121 frames/s</strong> at 4K with multi-threaded <code>workers=4</code>.</p>
       </div>
       <div class="card">
         <h3>Smart Frame Sampling</h3>
@@ -809,7 +809,7 @@ Video2Images(
     <h2>Performance Benchmarks</h2>
     <p>
       Measured across resolutions from <strong>480p to 4K</strong> using <code>benchmarks/benchmark.py</code>
-      (<code>video2images==1.5</code>, Apple Silicon arm64, 30 FPS MP4 videos).
+      (<code>video2images==1.6.1</code>, Apple Silicon arm64, 30 FPS MP4 videos).
     </p>
     <table>
       <thead>
@@ -824,18 +824,22 @@ Video2Images(
         </tr>
       </thead>
       <tbody>
-        <tr><td>480p (854×480)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>0.40s</td><td><strong>747.7 frames/s</strong></td></tr>
-        <tr><td>480p (854×480)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.18s</td><td><strong>280.0 frames/s</strong></td></tr>
-        <tr><td>480p (854×480)</td><td>10s</td><td>5 fps uniform</td><td><code>.png</code></td><td>50</td><td>0.21s</td><td><strong>236.7 frames/s</strong></td></tr>
-        <tr><td>720p (1280×720)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>0.70s</td><td><strong>426.7 frames/s</strong></td></tr>
-        <tr><td>720p (1280×720)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.34s</td><td><strong>146.2 frames/s</strong></td></tr>
-        <tr><td>720p (1280×720)</td><td>10s</td><td>5 fps uniform</td><td><code>.png</code></td><td>50</td><td>0.42s</td><td><strong>119.2 frames/s</strong></td></tr>
-        <tr><td>1080p (1920×1080)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>1.54s</td><td><strong>194.6 frames/s</strong></td></tr>
-        <tr><td>1080p (1920×1080)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.71s</td><td><strong>70.6 frames/s</strong></td></tr>
-        <tr><td>1080p (1920×1080)</td><td>10s</td><td>5 fps uniform</td><td><code>.png</code></td><td>50</td><td>0.88s</td><td><strong>57.0 frames/s</strong></td></tr>
-        <tr><td>4K (3840×2160)</td><td>5s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>150</td><td>2.97s</td><td><strong>50.4 frames/s</strong></td></tr>
-        <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>25</td><td>1.45s</td><td><strong>17.3 frames/s</strong></td></tr>
-        <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform</td><td><code>.png</code></td><td>25</td><td>1.78s</td><td><strong>14.0 frames/s</strong></td></tr>
+        <tr><td>480p (854×480)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>0.41s</td><td><strong>723.1 frames/s</strong></td></tr>
+        <tr><td>480p (854×480)</td><td>10s</td><td>All frames (30 fps, 4 workers)</td><td><code>.jpg</code></td><td>300</td><td>0.19s</td><td><strong>1,615.8 frames/s</strong></td></tr>
+        <tr><td>480p (854×480)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.18s</td><td><strong>276.5 frames/s</strong></td></tr>
+        <tr><td>480p (854×480)</td><td>10s</td><td>5 fps uniform (4 workers)</td><td><code>.png</code></td><td>50</td><td>0.15s</td><td><strong>325.9 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>0.69s</td><td><strong>435.2 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>All frames (30 fps, 4 workers)</td><td><code>.jpg</code></td><td>300</td><td>0.32s</td><td><strong>932.9 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.33s</td><td><strong>151.6 frames/s</strong></td></tr>
+        <tr><td>720p (1280×720)</td><td>10s</td><td>5 fps uniform (4 workers)</td><td><code>.png</code></td><td>50</td><td>0.27s</td><td><strong>187.4 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>300</td><td>1.56s</td><td><strong>192.7 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>All frames (30 fps, 4 workers)</td><td><code>.jpg</code></td><td>300</td><td>0.66s</td><td><strong>455.4 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>50</td><td>0.68s</td><td><strong>73.2 frames/s</strong></td></tr>
+        <tr><td>1080p (1920×1080)</td><td>10s</td><td>5 fps uniform (4 workers)</td><td><code>.png</code></td><td>50</td><td>0.56s</td><td><strong>88.6 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>All frames (30 fps)</td><td><code>.jpg</code></td><td>150</td><td>2.95s</td><td><strong>50.8 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>All frames (30 fps, 4 workers)</td><td><code>.jpg</code></td><td>150</td><td>1.24s</td><td><strong>121.2 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform</td><td><code>.jpg</code></td><td>25</td><td>1.38s</td><td><strong>18.1 frames/s</strong></td></tr>
+        <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform (4 workers)</td><td><code>.png</code></td><td>25</td><td>1.08s</td><td><strong>23.2 frames/s</strong></td></tr>
       </tbody>
     </table>
     <div class="code-wrap">

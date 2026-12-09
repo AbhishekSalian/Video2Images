@@ -47,9 +47,10 @@ def run_benchmarks() -> None:
             _make_video(vpath, w, h, fps, secs)
 
             cases = [
-                ("All frames (30 fps)", ".jpg", dict(capture_rate=None, save_format=".jpg", sampling_mode="first")),
-                ("5 fps uniform", ".jpg", dict(capture_rate=5, save_format=".jpg", sampling_mode="uniform")),
-                ("5 fps uniform", ".png", dict(capture_rate=5, save_format=".png", sampling_mode="uniform")),
+                ("All frames (30 fps)", ".jpg", dict(capture_rate=None, save_format=".jpg", sampling_mode="first", workers=1)),
+                ("All frames (30 fps, 4 workers)", ".jpg", dict(capture_rate=None, save_format=".jpg", sampling_mode="first", workers=4)),
+                ("5 fps uniform", ".jpg", dict(capture_rate=5, save_format=".jpg", sampling_mode="uniform", workers=1)),
+                ("5 fps uniform (4 workers)", ".png", dict(capture_rate=5, save_format=".png", sampling_mode="uniform", workers=4)),
             ]
 
             for mode_label, fmt, kwargs in cases:
