@@ -265,15 +265,15 @@ I will be happy to connect with you guys!!
 
 ## Citation
 ```
-@software{abhishek_c_salian_2026_25008768,
+@software{abhishek_c_salian_2026_25009812,
   author       = {Abhishek C. Salian},
   title        = {Video2Images: A python library for video frames extraction for video annotation based task},
   month        = dec,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {v1.5},
-  doi          = {10.5281/zenodo.25008768},
-  url          = {https://doi.org/10.5281/zenodo.25008768}
+  version      = {v1.6.1},
+  doi          = {10.5281/zenodo.25009812},
+  url          = {https://doi.org/10.5281/zenodo.25009812}
 }
 ```
 
