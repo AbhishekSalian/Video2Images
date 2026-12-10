@@ -237,6 +237,16 @@
     .install-box .copy-btn { position: static; }
 
     /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 1rem 0 1.25rem;
+    }
+    .table-wrap table {
+      margin: 0;
+      min-width: 560px;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -398,6 +408,50 @@
     }
     .pg-thumb a:hover { text-decoration: underline; }
 
+    .nav-toggle {
+      display: none;
+      background: var(--bg-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.35rem 0.65rem;
+      font-size: 1.15rem;
+      line-height: 1;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .nav-inner { flex-wrap: wrap; padding: 0.7rem 1rem; }
+      .nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
+      nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+      }
+      nav.open { display: flex; }
+      nav a { width: 100%; padding: 0.25rem 0; font-size: 0.96rem; }
+      main { padding: 0 1rem 3rem; }
+      section { padding: 2rem 0; }
+      .hero { padding: 2.25rem 0 2rem; }
+      .hero p.lead { font-size: 1rem; }
+      .install-box {
+        width: 100%;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        padding: 0.65rem 0.85rem;
+      }
+      h2 { font-size: 1.35rem; }
+      .playground { padding: 1rem; }
+      .pg-grid { grid-template-columns: 1fr; }
+      .pg-gallery { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); }
+      .figure { padding: 0.85rem; }
+      pre { font-size: 0.82rem; padding: 0.85rem 1rem; }
+    }
+
     footer {
       border-top: 1px solid var(--border);
       background: var(--bg-alt);
@@ -415,7 +469,8 @@
 <header>
   <div class="nav-inner">
     <a class="brand" href="#">Video2Images <span>v1.6.1</span></a>
-    <nav>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    <nav id="site-nav">
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
       <a href="#playground">Playground</a>
@@ -661,6 +716,7 @@
   <!-- Python API -->
   <section id="python-api">
     <h2>Python API Reference</h2>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr>
@@ -733,6 +789,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <h3>Basic Usage</h3>
     <div class="code-wrap">
@@ -812,6 +869,7 @@ Video2Images(
       Measured across resolutions from <strong>480p to 4K</strong> using <code>benchmarks/benchmark.py</code>
       (<code>video2images==1.6.1</code>, Apple Silicon arm64, 30 FPS MP4 videos).
     </p>
+    <div class="table-wrap">
     <table>
       <thead>
         <tr>
@@ -843,6 +901,7 @@ Video2Images(
         <tr><td>4K (3840×2160)</td><td>5s</td><td>5 fps uniform (4 workers)</td><td><code>.png</code></td><td>25</td><td>1.08s</td><td><strong>23.2 frames/s</strong></td></tr>
       </tbody>
     </table>
+    </div>
     <div class="code-wrap">
       <button class="copy-btn">Copy</button>
       <pre><code>python benchmarks/benchmark.py</code></pre>
@@ -933,6 +992,23 @@ Video2Images(
 
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script>
+  // Mobile nav toggle
+  (function () {
+    const toggle = document.getElementById("nav-toggle");
+    const nav = document.getElementById("site-nav");
+    if (!toggle || !nav) return;
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    nav.querySelectorAll("a").forEach((a) =>
+      a.addEventListener("click", () => {
+        nav.classList.remove("open");
+        toggle.setAttribute("aria-expanded", "false");
+      })
+    );
+  })();
+
   document.querySelectorAll(".copy-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       const text = btn.dataset.copy || btn.parentElement.querySelector("pre")?.innerText || "";
